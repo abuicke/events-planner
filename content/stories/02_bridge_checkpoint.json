@@ -1,0 +1,98 @@
+{
+  "id": "bridge_checkpoint",
+  "title": "Suspension Bridge Tollgate",
+  "leadSummary": "Transit sensors on the Bay Suspension Bridge detected heavy utility vans matching the Pier 4 departure.",
+  "trigger": {
+    "type": "pin",
+    "requiresFlags": ["bridge_lead_unlocked"],
+    "forbidsFlags": []
+  },
+  "mapPin": {
+    "x": 423,
+    "y": 485,
+    "label": "BAY BRIDGE",
+    "color": "#ffb84d"
+  },
+  "startNode": "bridge_open",
+  "nodes": {
+    "bridge_open": {
+      "status": "CONNECTED",
+      "speaker": "bridge_inspector",
+      "conditionalText": [
+        {
+          "ifFlags": ["patrol_sent"],
+          "text": "Dispatch, Insp. Chen at Bay Bridge! Your harbor sirens spooked them—two heavy vans are speeding toward my north toll span right now."
+        },
+        {
+          "ifFlags": ["silent_watch"],
+          "text": "Dispatch, Insp. Chen here. Thanks to Capt. Miller's plate prefix, my lane scanner picked up both Pier 4 vans rolling calmly onto the main span."
+        }
+      ],
+      "text": "Dispatch, Insp. Chen at Bay Bridge. Automated axle sensors just flagged two overloaded utility vans crossing from the harbor district.",
+      "next": "checkpoint_choice"
+    },
+    "checkpoint_choice": {
+      "status": "CONNECTED",
+      "speaker": "bridge_inspector",
+      "text": "I can drop the steel maintenance gates to block the span, or tag their chassis with a transit beacon to see where they're hauling that gear.",
+      "buttonA": {
+        "label": "LOCK SPAN",
+        "next": "press_call",
+        "setFlags": ["bridge_locked"],
+        "addStats": { "alert": 1 }
+      },
+      "buttonB": {
+        "label": "TAG CONVOY",
+        "next": "press_call",
+        "setFlags": ["convoy_tracked"],
+        "addStats": { "intel": 1 }
+      }
+    },
+    "press_call": {
+      "status": "PATCHED LINE",
+      "speaker": "night_reporter",
+      "conditionalText": [
+        {
+          "ifFlags": ["bridge_locked"],
+          "text": "Mara Vance, Coastal Chronicle—I'm stuck behind your sudden bridge lockdown! Drivers saw one van abandoned and another take the North Cliff service ramp. Put me on record?"
+        }
+      ],
+      "text": "Mara Vance, Coastal Chronicle! My scanner picked up coded transit pings trailing two unmarked vans toward the North Cliff Power Grid. Care to confirm a lead?",
+      "buttonA": {
+        "label": "SHARE TIP",
+        "setFlags": ["press_ally", "substation_lead_unlocked"],
+        "addStats": { "trust": 1 },
+        "conditionalNext": [
+          { "ifFlags": ["bridge_locked"], "next": "locked_end" }
+        ],
+        "next": "tracked_end"
+      },
+      "buttonB": {
+        "label": "NO COMMENT",
+        "setFlags": ["press_shutout", "substation_lead_unlocked"],
+        "conditionalNext": [
+          { "ifFlags": ["bridge_locked"], "next": "locked_end" }
+        ],
+        "next": "tracked_end"
+      }
+    },
+    "locked_end": {
+      "status": "TRANSMISSION END",
+      "speaker": "bridge_inspector",
+      "text": "Toll lockdown seized the rear van—it's packed with illegal grid surge injectors! Lead van took the cliff service road toward North Grid.",
+      "completeStory": true,
+      "logEntry": "Locked down Bay Suspension Bridge; seized one jammer van while the lead vehicle escaped toward North Cliff Power Grid.",
+      "buttonA": { "label": "CLOSE", "next": null },
+      "buttonB": { "label": "LOG", "action": "openLog" }
+    },
+    "tracked_end": {
+      "status": "TRANSMISSION END",
+      "speaker": "bridge_inspector",
+      "text": "Transit beacon is locked on! Both vans just turned into the North Cliff Power Substation service yard. Sending coordinates to your map.",
+      "completeStory": true,
+      "logEntry": "Tagged suspect convoy across Bay Suspension Bridge and traced their signal straight to the North Cliff Power Substation.",
+      "buttonA": { "label": "CLOSE", "next": null },
+      "buttonB": { "label": "LOG", "action": "openLog" }
+    }
+  }
+}

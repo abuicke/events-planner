@@ -1,0 +1,50 @@
+{
+  "harbor_master": {
+    "name": "CAPT. MILLER",
+    "role": "HARBOR AUTHORITY",
+    "portrait": "content/characters/portraits/miller.png",
+    "voicePitch": 185,
+    "avatarSeed": {
+      "skin": "#e8b896",
+      "hair": "#b8c0c8",
+      "shirt": "#2f5f8a",
+      "accessory": "cap"
+    }
+  },
+  "bridge_inspector": {
+    "name": "INSP. ELENA CHEN",
+    "role": "BRIDGE & TRANSIT",
+    "portrait": "content/characters/portraits/chen.png",
+    "voicePitch": 275,
+    "avatarSeed": {
+      "skin": "#e6bc98",
+      "hair": "#242830",
+      "shirt": "#d96b27",
+      "accessory": "hardhat"
+    }
+  },
+  "night_reporter": {
+    "name": "MARA VANCE",
+    "role": "COASTAL CHRONICLE",
+    "portrait": "content/characters/portraits/vance.png",
+    "voicePitch": 310,
+    "avatarSeed": {
+      "skin": "#d9a27e",
+      "hair": "#4a2a1e",
+      "shirt": "#b6956b",
+      "accessory": "glasses"
+    }
+  },
+  "grid_engineer": {
+    "name": "CHIEF TOMAS OSEI",
+    "role": "NORTH POWER GRID",
+    "portrait": "",
+    "voicePitch": 155,
+    "avatarSeed": {
+      "skin": "#9c6844",
+      "hair": "#1f2024",
+      "shirt": "#2b6b61",
+      "accessory": "headset"
+    }
+  }
+}

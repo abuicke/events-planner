@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coastal City Dispatch — 8-Bit Tactical Map</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23070b0d'/%3E%3Crect x='2' y='2' width='12' height='12' fill='%239ec645'/%3E%3Crect x='4' y='4' width='8' height='5' fill='%2316381f'/%3E%3Crect x='9' y='10' width='3' height='2' fill='%23d63838'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Top Retro Status HUD Bar -->
+  <header id="top-hud" class="top-hud">
+    <div class="hud-left">
+      <span id="hud-stage-title" class="hud-title">LOADING WORLD MAP...</span>
+    </div>
+
+    <div class="hud-right">
+      <div id="hud-coords" class="hud-coords" title="Normalized Map Coordinates (0-1000)">X:000 Y:000</div>
+
+      <div id="hud-progress" class="hud-progress" title="Dispatch Signal &amp; Case Completion">
+        <span id="hud-progress-text" class="hud-progress-text">0/0</span>
+        <div id="hud-signal-bars" class="hud-signal-bars" aria-hidden="true">
+          <span class="bar b1"></span>
+          <span class="bar b2"></span>
+          <span class="bar b3"></span>
+          <span class="bar b4"></span>
+        </div>
+        <div class="hud-battery" aria-hidden="true">
+          <span id="hud-battery-fill" class="hud-battery-fill"></span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btn-mute" class="hud-btn" type="button" aria-pressed="false" title="Toggle Audio (M)">
+          SFX:ON
+        </button>
+        <button id="btn-case-log" class="hud-btn" type="button" title="Open Case Log (L)">
+          CASE LOG <span id="hud-log-badge" class="hud-badge">0</span>
+        </button>
+        <button id="btn-reset" class="hud-btn hud-btn-danger" type="button" title="Reset Saved Progress">
+          RESET
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Non-Crashing JSON Schema Validator Warning Banner (shown only if content errors exist) -->
+  <div id="validator-banner" class="validator-banner hidden" role="alert">
+    <div class="validator-banner-header">
+      <span id="validator-banner-title" class="validator-title">CONTENT SCHEMA WARNING</span>
+      <button id="btn-dismiss-validator" class="hud-btn" type="button">DISMISS</button>
+    </div>
+    <ul id="validator-banner-list" class="validator-list"></ul>
+  </div>
+
+  <!-- Full-Viewport Map & Overlays -->
+  <main id="game-viewport" class="game-viewport">
+    <canvas id="map-canvas" class="map-canvas" aria-label="Isometric Coastal City World Map"></canvas>
+
+    <!-- Subtle Retro Notification Toast -->
+    <div id="dispatch-toast" class="dispatch-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Creator / Debug Inspector (?debug=1 or press D) -->
+    <aside id="debug-panel" class="debug-panel hidden" aria-label="Creator Debug Tools">
+      <div class="debug-header">
+        <span>CREATOR DEBUG [D]</span>
+        <div class="debug-header-actions">
+          <span id="debug-schema-badge" class="debug-badge ok">SCHEMA OK</span>
+          <button id="btn-debug-close" class="debug-mini-btn" type="button" title="Hide Debug Bar (D)">X</button>
+        </div>
+      </div>
+
+      <div class="debug-body">
+        <div class="debug-section">
+          <button id="btn-pin-picker" class="debug-action-btn" type="button">
+            PIN PICKER: OFF
+          </button>
+          <div id="debug-picked-coords" class="debug-coords-readout">Click map when ON to copy JSON coords</div>
+        </div>
+
+        <div class="debug-section">
+          <div class="debug-label">STORIES (CLICK TO JUMP)</div>
+          <div id="debug-stories-list" class="debug-stories-list"></div>
+        </div>
+
+        <div class="debug-section">
+          <div class="debug-label">ACTIVE FLAGS</div>
+          <div id="debug-flags-list" class="debug-flags-list"></div>
+          <form id="debug-add-flag-form" class="debug-flag-form">
+            <input id="debug-flag-input" class="debug-input" type="text" placeholder="flag_name" autocomplete="off" />
+            <button class="debug-mini-btn" type="submit">+FLAG</button>
+          </form>
+        </div>
+
+        <div class="debug-section">
+          <div class="debug-label">STATS</div>
+          <div id="debug-stats-list" class="debug-stats-list"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom-Right 8-Bit Handheld Communicator -->
+    <section id="handheld-device" class="handheld-device" aria-label="8-Bit Dispatch Handheld">
+      <!-- Pixel-Art Casing, Antenna & Tactile Buttons Canvas -->
+      <canvas id="handheld-casing-canvas" class="handheld-casing-canvas" width="300" height="220"></canvas>
+
+      <!-- Recessed Backlit Dark-Green LCD Screen Overlay -->
+      <div id="handheld-lcd" class="handheld-lcd">
+        <div class="lcd-scanlines" aria-hidden="true"></div>
+
+        <!-- Left Framed 8-Bit Character Portrait -->
+        <div class="lcd-portrait-frame">
+          <canvas id="lcd-portrait-canvas" class="lcd-portrait-canvas" width="48" height="48"></canvas>
+        </div>
+
+        <!-- Right Monochrome Green LCD Readout -->
+        <div class="lcd-readout">
+          <div class="lcd-top-row">
+            <span id="lcd-status" class="lcd-status">STANDBY</span>
+            <span class="lcd-mini-meters" aria-hidden="true">
+              <span class="lcd-sig"></span>
+              <span class="lcd-bat"></span>
+            </span>
+          </div>
+
+          <div class="lcd-wave-row">
+            <span id="lcd-substatus" class="lcd-substatus">CH.04 READY</span>
+            <canvas id="lcd-wave-canvas" class="lcd-wave-canvas" width="96" height="12"></canvas>
+          </div>
+
+          <div id="lcd-speaker-block" class="lcd-speaker-block">
+            <div id="lcd-speaker-role" class="lcd-speaker-role">MUNICIPAL DISPATCH</div>
+            <div id="lcd-speaker-name" class="lcd-speaker-name">AWAITING SIGNAL</div>
+          </div>
+
+          <div id="lcd-dialogue" class="lcd-dialogue" tabindex="0" aria-live="polite"></div>
+
+          <div class="lcd-actions-bar">
+            <button id="lcd-action-a" class="lcd-action-chip" type="button" title="Top Red Button (1 / A / Enter)">
+              <span class="chip-dot dot-a">A</span>
+              <span id="lcd-label-a">LOG</span>
+            </button>
+            <button id="lcd-action-b" class="lcd-action-chip" type="button" title="Bottom Red Button (2 / B / Esc)">
+              <span class="chip-dot dot-b">B</span>
+              <span id="lcd-label-b">MUTE</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tactile Angled Red Oval Hardware Button Hitboxes -->
+      <button
+        id="handheld-btn-a"
+        class="handheld-red-btn handheld-btn-a"
+        type="button"
+        aria-label="Handheld Button A (Top Red Button)"
+        title="Button A (Shortcut: 1, A, or Enter)"
+      ></button>
+      <button
+        id="handheld-btn-b"
+        class="handheld-red-btn handheld-btn-b"
+        type="button"
+        aria-label="Handheld Button B (Bottom Red Button)"
+        title="Button B (Shortcut: 2, B, or Escape)"
+      ></button>
+    </section>
+  </main>
+
+  <!-- Retro Terminal Case Log Modal -->
+  <div id="case-log-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="case-log-heading">
+    <div class="terminal-modal">
+      <div class="terminal-header">
+        <h2 id="case-log-heading" class="terminal-title">COASTAL DISPATCH // CASE LOG TERMINAL</h2>
+        <button id="btn-close-log" class="hud-btn" type="button">CLOSE [ESC]</button>
+      </div>
+      <div class="terminal-body">
+        <div id="log-stats-bar" class="log-stats-bar"></div>
+
+        <section class="log-section">
+          <h3 class="log-heading">&gt; ACTIVE LEADS &amp; OPEN SIGNALS</h3>
+          <div id="log-active-leads" class="log-entries"></div>
+        </section>
+
+        <section class="log-section">
+          <h3 class="log-heading">&gt; FILED DISPATCH OUTCOMES</h3>
+          <div id="log-completed-list" class="log-entries"></div>
+        </section>
+
+        <section class="log-section">
+          <h3 class="log-heading">&gt; RECORDED SITUATION FLAGS</h3>
+          <div id="log-flags-summary" class="log-flags-summary"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Retro Save Reset Confirmation Modal -->
+  <div id="reset-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reset-heading">
+    <div class="terminal-modal terminal-modal-sm">
+      <div class="terminal-header">
+        <h2 id="reset-heading" class="terminal-title">CONFIRM MEMORY RESET</h2>
+      </div>
+      <div class="terminal-body">
+        <p class="terminal-prompt-text">
+          CLEAR SAVED DISPATCH PROGRESS, FLAGS, AND CASE LOG ENTRIES FROM LOCAL MEMORY?
+        </p>
+        <div class="terminal-modal-actions">
+          <button id="btn-confirm-reset" class="hud-btn hud-btn-danger" type="button">CONFIRM RESET</button>
+          <button id="btn-cancel-reset" class="hud-btn" type="button">CANCEL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./engine/main.js"></script>
+</body>
+</html>

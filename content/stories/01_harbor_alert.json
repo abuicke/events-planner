@@ -1,0 +1,82 @@
+{
+  "id": "harbor_alert",
+  "title": "Unmarked Barge at Pier 4",
+  "leadSummary": "Harbor radar flagged an unlit cargo barge drifting off Pier 4 without an active transponder.",
+  "trigger": {
+    "type": "auto",
+    "delaySeconds": 1.2,
+    "requiresFlags": [],
+    "forbidsFlags": []
+  },
+  "mapPin": {
+    "x": 468,
+    "y": 645,
+    "label": "PIER 4 DOCKS",
+    "color": "#ff4d4d"
+  },
+  "startNode": "incoming",
+  "nodes": {
+    "incoming": {
+      "status": "INCOMING CALL",
+      "speaker": "harbor_master",
+      "text": "Unmarked cargo barge just killed its transponder off Pier 4. Want to take this?",
+      "buttonA": {
+        "label": "ANSWER",
+        "next": "briefing"
+      },
+      "buttonB": {
+        "label": "IGNORE",
+        "next": "ignored_end",
+        "setFlags": ["ignored_harbor", "bridge_lead_unlocked"],
+        "addStats": { "alert": 1 }
+      }
+    },
+    "briefing": {
+      "status": "CONNECTED",
+      "speaker": "harbor_master",
+      "text": "Dock thermal cameras caught two unmarked vans loading copper relay coils and heading toward the Bay Suspension Bridge. Dispatch a harbor patrol or keep watching quietly?",
+      "buttonA": {
+        "label": "DISPATCH",
+        "next": "dispatched_end",
+        "setFlags": ["patrol_sent", "bridge_lead_unlocked"],
+        "addStats": { "trust": 1 }
+      },
+      "buttonB": {
+        "label": "OBSERVE",
+        "next": "observe_end",
+        "setFlags": ["silent_watch", "bridge_lead_unlocked"],
+        "addStats": { "intel": 1 }
+      }
+    },
+    "dispatched_end": {
+      "status": "TRANSMISSION END",
+      "speaker": "harbor_master",
+      "text": "Copy that. Harbor patrol launch is boarding the barge now—check the new pin on the Bay Suspension Bridge!",
+      "branches": [
+        { "ifFlags": ["patrol_sent"], "note": "Patrol boarding forces convoy to rush across Bay Bridge" }
+      ],
+      "completeStory": true,
+      "logEntry": "Dispatched Harbor Authority patrol to Pier 4. Crew fled in unmarked vans toward the Bay Suspension Bridge.",
+      "buttonA": { "label": "CLOSE", "next": null },
+      "buttonB": { "label": "LOG", "action": "openLog" }
+    },
+    "observe_end": {
+      "status": "TRANSMISSION END",
+      "speaker": "harbor_master",
+      "text": "Understood, holding lights off. Camera zoom logged their plate prefix before they turned toward the Bay Suspension Bridge.",
+      "completeStory": true,
+      "logEntry": "Maintained silent watch at Pier 4 and captured plate prefix on suspect vans bound for Bay Suspension Bridge.",
+      "buttonA": { "label": "CLOSE", "next": null },
+      "buttonB": { "label": "LOG", "action": "openLog" }
+    },
+    "ignored_end": {
+      "status": "AUTOMATED ALERT",
+      "speaker": "harbor_master",
+      "text": "Missed you on channel four, Dispatch. Barge slipped anchor, and port sensors just tripped heading onto the Bay Suspension Bridge.",
+      "completeStory": true,
+      "logEntry": "Pier 4 call went unanswered; automated port gate sensors flagged suspect vehicles approaching Bay Suspension Bridge.",
+      "buttonA": { "label": "CLOSE", "next": null },
+      "buttonB": { "label": "LOG", "action": "openLog" }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "title": "STAGE 1: COASTAL CITY • WORLD MAP",
+  "backgroundImage": null,
+  "storageKey": "coastal_city_dispatch_save_v1",
+  "agencyName": "COASTAL MUNICIPAL COMM",
+  "dispatcherTitle": "DISPATCH CONSOLE 04",
+  "standbyText": "CHANNELS OPEN. CLICK A PULSING MAP PIN TO INVESTIGATE OR AWAIT INCOMING TRANSMISSION.",
+  "ambient": {
+    "defaultCoords": { "x": 104, "y": 87 },
+    "waterAnimation": true,
+    "boats": true,
+    "traffic": true
+  },
+  "stats": {
+    "trust": { "label": "CIVIC TRUST", "initial": 0 },
+    "intel": { "label": "SIGNAL INTEL", "initial": 0 },
+    "alert": { "label": "GRID ALERT", "initial": 0 }
+  }
+}

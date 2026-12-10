@@ -1,0 +1,9 @@
+{
+  "world": "content/world.json",
+  "characters": "content/characters/characters.json",
+  "stories": [
+    "content/stories/01_harbor_alert.json",
+    "content/stories/02_bridge_checkpoint.json",
+    "content/stories/03_blackout_signal.json"
+  ]
+}

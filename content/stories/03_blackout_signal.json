@@ -1,0 +1,118 @@
+{
+  "id": "blackout_signal",
+  "title": "North Cliff Substation Surge",
+  "leadSummary": "Harmonic voltage spikes are building inside the twin-stack North Cliff Power Substation.",
+  "trigger": {
+    "type": "pin",
+    "requiresFlags": ["substation_lead_unlocked"],
+    "forbidsFlags": []
+  },
+  "mapPin": {
+    "x": 372,
+    "y": 283,
+    "label": "NORTH GRID",
+    "color": "#5ce1e6"
+  },
+  "startNode": "router_intro",
+  "nodes": {
+    "router_intro": {
+      "autoRedirect": true,
+      "conditionalNext": [
+        { "ifFlags": ["convoy_tracked", "silent_watch"], "next": "stealth_arrival" },
+        { "ifFlags": ["bridge_locked"], "next": "alerted_arrival" }
+      ],
+      "next": "standard_arrival"
+    },
+    "stealth_arrival": {
+      "status": "ENCRYPTED LINK",
+      "speaker": "grid_engineer",
+      "text": "Chief Osei at North Grid! Your silent watch and bridge beacon paid off—the intruders have no idea we've already mapped which transformer bay they wired.",
+      "next": "tactical_decision"
+    },
+    "alerted_arrival": {
+      "status": "URGENT CALL",
+      "speaker": "grid_engineer",
+      "text": "Chief Osei at North Grid! After your Bay Bridge blockade, one surviving van smashed our side gate and started force-feeding a surge into Turbine Two!",
+      "next": "tactical_decision"
+    },
+    "standard_arrival": {
+      "status": "CONNECTED",
+      "speaker": "grid_engineer",
+      "conditionalText": [
+        {
+          "ifFlags": ["ignored_harbor"],
+          "text": "Chief Osei here! Because that Pier 4 alert slipped past early on, a rogue crew already spliced heavy coils onto our coastal feeder line!"
+        }
+      ],
+      "text": "Chief Osei at North Grid. Your bridge beacon led me straight to two unauthorized techs tampering with our coastal feeder relays!",
+      "next": "tactical_decision"
+    },
+    "tactical_decision": {
+      "status": "CRITICAL CHOICE",
+      "speaker": "grid_engineer",
+      "text": "Harmonics hit critical in thirty seconds. How do you want North Grid to counter the surge?",
+      "buttonA": {
+        "label": "PINPOINT BYPASS",
+        "requiresFlags": ["convoy_tracked"],
+        "next": "ending_surgical",
+        "setFlags": ["grid_saved_clean"],
+        "addStats": { "trust": 2, "intel": 1 },
+        "fallback": {
+          "label": "CUT BREAKER",
+          "next": "ending_brownout",
+          "setFlags": ["controlled_brownout"],
+          "addStats": { "trust": 1 }
+        }
+      },
+      "buttonB": {
+        "label": "PRESS FLOODLIGHT",
+        "requiresFlags": ["press_ally"],
+        "next": "ending_press_expose",
+        "setFlags": ["public_expose"],
+        "addStats": { "trust": 2 },
+        "fallback": {
+          "label": "DUMP TO HARBOR",
+          "next": "ending_surge_dump",
+          "setFlags": ["harbor_breaker_tripped"],
+          "addStats": { "alert": 1 }
+        }
+      }
+    },
+    "ending_surgical": {
+      "status": "CASE RESOLVED",
+      "speaker": "grid_engineer",
+      "text": "Flawless! Using your beacon telemetry, I shunted their dummy load into a grounded test bank. City lights never even flickered, and police have the whole crew!",
+      "completeStory": true,
+      "logEntry": "ENDING A (CLEAN INTERCEPT): Used transit beacon telemetry to neutralize the North Grid surge without a single streetlight flickering.",
+      "buttonA": { "label": "FINISH", "next": null },
+      "buttonB": { "label": "CASE LOG", "action": "openLog" }
+    },
+    "ending_press_expose": {
+      "status": "LIVE BROADCAST",
+      "speaker": "night_reporter",
+      "text": "Mara Vance live outside North Grid! The moment our news van floodlights hit the fence—and Capt. Miller's units closed the road—the saboteurs dropped their tools and surrendered!",
+      "completeStory": true,
+      "logEntry": "ENDING B (CHRONICLE EXPOSE): Coordinated with reporter Mara Vance and Chief Osei to corner the saboteurs live at North Grid.",
+      "buttonA": { "label": "FINISH", "next": null },
+      "buttonB": { "label": "CASE LOG", "action": "openLog" }
+    },
+    "ending_brownout": {
+      "status": "CASE RESOLVED",
+      "speaker": "grid_engineer",
+      "text": "Main breaker pulled in time! Four dockside blocks took a ten-minute brownout, but Turbine Two is safe and patrol units apprehended the driver at the fence.",
+      "completeStory": true,
+      "logEntry": "ENDING C (CONTAINED BROWNOUT): Pulled emergency North Grid breaker after the bridge lockdown; brief dock brownout prevented a citywide blackout.",
+      "buttonA": { "label": "FINISH", "next": null },
+      "buttonB": { "label": "CASE LOG", "action": "openLog" }
+    },
+    "ending_surge_dump": {
+      "status": "CASE RESOLVED",
+      "speaker": "harbor_master",
+      "text": "Miller here—your emergency load dump blew every floodlight along Pier 4, but downtown stayed lit and my harbor officers nabbed the crew fleeing down the cliff road!",
+      "completeStory": true,
+      "logEntry": "ENDING D (HARBOR LOAD DUMP): Diverted excess North Grid voltage to offline Pier 4 cranes, saving downtown while Harbor Authority intercepted the suspects.",
+      "buttonA": { "label": "FINISH", "next": null },
+      "buttonB": { "label": "CASE LOG", "action": "openLog" }
+    }
+  }
+}
